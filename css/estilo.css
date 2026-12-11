@@ -170,6 +170,8 @@ button, input, select { font: inherit; color: inherit; }
   font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.6rem; letter-spacing: -.02em; color: var(--verde);
 }
 .menu-celular .btn { margin-top: 1.75rem; }
+.menu-celular a.menu-celular__social { display: inline-flex; align-items: center; gap: .6rem; margin-top: 1.25rem; padding: .5rem 0; border: 0; font-family: var(--fonte-texto); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.menu-celular__social svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 body.menu-aberto { overflow: hidden; }
 
 @media (min-width: 960px) {
@@ -400,6 +402,11 @@ body.menu-aberto { overflow: hidden; }
 .rodape__nav a:hover, .rodape__contato a:hover { color: var(--lima); }
 .rodape__rotulo { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .6); margin-bottom: .4rem; }
 .rodape__contato a { font-family: var(--fonte-titulo); font-weight: 700; font-size: 1.35rem; }
+.rodape__rotulo--espaco { margin-top: 1.75rem; }
+.rodape__contato .rodape__social { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.1rem; }
+.rodape__social-icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); transition: background-color .25s, color .25s, transform .25s var(--curva); }
+.rodape__social-icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rodape__social:hover .rodape__social-icone { background: var(--lima); color: var(--verde); transform: rotate(-6deg); }
 .rodape__base { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .85rem; color: rgba(255, 255, 255, .6); }
 @media (min-width: 768px) { .rodape__grade { grid-template-columns: 2fr 1fr 1fr; } }
 

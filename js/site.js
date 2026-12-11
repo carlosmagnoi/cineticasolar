@@ -49,9 +49,8 @@
     if (topo) topo.classList.toggle('is-rolado', y > 8);
 
     if (wpp && hero) {
-      var passouHero = hero.getBoundingClientRect().bottom < 80;
       // Some quando o contato ou o simulador estão na tela, para não cobrir botões e resultados.
-      wpp.classList.toggle('is-visivel', passouHero && !naTela(contato) && !naTela(simulador));
+      wpp.classList.toggle('is-visivel', !naTela(contato) && !naTela(simulador));
     }
 
     if (camadas.length && hero) {

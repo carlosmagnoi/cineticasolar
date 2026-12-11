@@ -17,12 +17,12 @@
   <link rel="preload" href="fontes/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Ao alterar css/estilo.css ou js/site.js, aumente o número de ?v= para o navegador baixar a versão nova. -->
-  <link rel="stylesheet" href="css/estilo.css?v=8">
+  <link rel="stylesheet" href="css/estilo.css?v=9">
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"LocalBusiness","name":"Cinética Solar","description":"Venda, projeto e instalação de sistemas de energia solar para residências e empresas.","telephone":"+55 62 99494-0108","image":"logo.png","sameAs":["https://www.instagram.com/cineticasolar/"]}
   </script>
-  <script src="js/site.js?v=8" defer></script>
+  <script src="js/site.js?v=9" defer></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -41,7 +41,7 @@
         <a href="#processo">Como funciona</a>
         <a href="#contato">Contato</a>
       </nav>
-      <a class="btn btn--primario btn--pequeno topo__cta" href="https://wa.me/5562994940108?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
+      <a class="btn btn--escuro btn--pequeno topo__cta" href="https://wa.me/5562994940108?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener noreferrer"><img class="icone-wpp" src="icones/whatsapp.png" alt="" width="22" height="22">Solicitar orçamento</a>
       <button class="topo__menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-celular">
         <span></span><span></span>
       </button>
@@ -71,9 +71,15 @@
             <a class="btn btn--primario" href="https://wa.me/5562994940108?text=Ol%C3%A1!%20Gostaria%20de%20solicitar%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener noreferrer">Solicitar orçamento <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="btn btn--contorno" href="#simulador">Simular minha economia</a>
           </div>
-          <ul class="hero__segmentos" data-reveal style="--d:240ms" aria-label="Atendemos">
-            <li>Residencial</li><li>Comercial</li><li>Industrial</li><li>Rural</li>
-          </ul>
+          <div class="hero__segmentos" data-reveal style="--d:240ms">
+            <p class="hero__segmentos-rotulo" id="rotulo-segmentos">Soluções para</p>
+            <ul aria-labelledby="rotulo-segmentos">
+              <li><a class="segmento" href="#solucao-residencial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></svg>Residencial</a></li>
+              <li><a class="segmento" href="#solucao-comercial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/><path d="M5 12v9h14v-9M10 21v-5h4v5"/></svg>Comercial</a></li>
+              <li><a class="segmento" href="#solucao-industrial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V5h4v16z"/><path d="M7 17h2M12 17h2"/></svg>Industrial</a></li>
+              <li><a class="segmento" href="#solucao-rural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4.5 3-7 8-7 0 5-3 7.5-8 7z"/><path d="M12 15c0-3.3-2.2-5.5-7-5.5 0 3.5 2.2 6 7 5.5z"/><path d="M4 21h16"/></svg>Rural</a></li>
+            </ul>
+          </div>
         </div>
 
         <div class="hero__visual" data-reveal style="--d:120ms">
@@ -156,28 +162,28 @@
           <h2 class="titulo-secao" data-reveal>Uma solução para cada imóvel.</h2>
         </div>
         <div class="solucoes">
-          <article class="cartao" data-reveal>
+          <article class="cartao" id="solucao-residencial" data-reveal>
             <span class="cartao__num">01</span>
             <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></svg></span>
             <h3>Residencial</h3>
             <p>Mais previsibilidade no orçamento da família.</p>
             <a class="link-seta" href="https://wa.me/5562994940108?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20de%20energia%20solar%20para%20minha%20casa." target="_blank" rel="noopener noreferrer">Orçar para minha <span class="junto">casa<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
           </article>
-          <article class="cartao" data-reveal style="--d:80ms">
+          <article class="cartao" id="solucao-comercial" data-reveal style="--d:80ms">
             <span class="cartao__num">02</span>
             <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/><path d="M5 12v9h14v-9M10 21v-5h4v5"/></svg></span>
             <h3>Comercial</h3>
             <p>Redução de um custo fixo do seu negócio.</p>
             <a class="link-seta" href="https://wa.me/5562994940108?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20de%20energia%20solar%20(comercial)." target="_blank" rel="noopener noreferrer">Orçar para meu <span class="junto">comércio<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
           </article>
-          <article class="cartao" data-reveal style="--d:160ms">
+          <article class="cartao" id="solucao-industrial" data-reveal style="--d:160ms">
             <span class="cartao__num">03</span>
             <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V10l6 4v-4l6 4V5h4v16z"/><path d="M7 17h2M12 17h2"/></svg></span>
             <h3>Industrial</h3>
             <p>Projeto dimensionado para alto consumo.</p>
             <a class="link-seta" href="https://wa.me/5562994940108?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20de%20energia%20solar%20(industrial)." target="_blank" rel="noopener noreferrer">Orçar para minha <span class="junto">indústria<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
           </article>
-          <article class="cartao" data-reveal style="--d:240ms">
+          <article class="cartao" id="solucao-rural" data-reveal style="--d:240ms">
             <span class="cartao__num">04</span>
             <span class="cartao__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4.5 3-7 8-7 0 5-3 7.5-8 7z"/><path d="M12 15c0-3.3-2.2-5.5-7-5.5 0 3.5 2.2 6 7 5.5z"/><path d="M4 21h16"/></svg></span>
             <h3>Rural</h3>

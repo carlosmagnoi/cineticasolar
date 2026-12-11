@@ -119,6 +119,16 @@
     };
   }
 
+  // Totais de um período (5, 10, 15 ou 20 anos) a partir do resultado de calcular().
+  function resumoPeriodo(r, anos) {
+    var n = Math.max(1, Math.min(PREMISSAS.anos, anos || PREMISSAS.anos)), sem = 0, com = 0;
+    for (var i = 0; i < n; i++) { sem += r.anos[i].contaSemAno; com += r.anos[i].contaComAno; }
+    return {
+      anos: n, gastoSem: sem, gastoCom: com, economia: r.anos[n - 1].acumulado,
+      saldo: r.retorno ? r.anos[n - 1].acumulado - r.retorno.investimento : null
+    };
+  }
+
   var brl = function (v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }); };
   var numero = function (v, casas) { return v.toLocaleString('pt-BR', { maximumFractionDigits: casas == null ? 1 : casas }); };
   // "3 anos e 4 meses"
@@ -139,6 +149,7 @@
 
   window.Cinetica = window.Cinetica || {};
   window.Cinetica.calcular = calcular;
+  window.Cinetica.resumoPeriodo = resumoPeriodo;
   window.Cinetica.PREMISSAS = PREMISSAS;
   window.Cinetica.brl = brl;
   window.Cinetica.numero = numero;

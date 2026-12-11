@@ -226,6 +226,12 @@
   var HSP = { AC: 4.5, AL: 5.3, AP: 4.8, AM: 4.5, BA: 5.5, CE: 5.6, DF: 5.4, ES: 5.0, GO: 5.4, MA: 5.2, MT: 5.3, MS: 5.2, MG: 5.4,
     PA: 4.8, PB: 5.6, PR: 4.7, PE: 5.5, PI: 5.6, RJ: 5.0, RN: 5.7, RS: 4.6, RO: 4.7, RR: 4.9, SC: 4.5, SP: 4.9, SE: 5.3, TO: 5.4 };
   var brl = function (v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }); };
+  // Cálculo único, usado pelo simulador e pela projeção de economia (js/projecao.js).
+  function calcular(conta, uf) {
+    var kwp = (conta / TARIFA) / ((HSP[uf] || 5) * 30 * PERDAS);
+    return { conta: conta, uf: uf, kwp: kwp, placas: Math.max(1, Math.ceil(kwp / PLACA_KWP)), eco: conta * PARCELA, parcela: PARCELA };
+  }
+  window.Cinetica = { calcular: calcular, brl: brl, semMovimento: semMovimento };
   var form = document.querySelector('#simulador form');
   if (!form) return;
   var erro = form.querySelector('.formulario__erro');
@@ -253,8 +259,9 @@
     }
     erro.hidden = true;
 
-    var kwp = (conta / TARIFA) / ((HSP[uf] || 5) * 30 * PERDAS);
-    var placas = Math.max(1, Math.ceil(kwp / PLACA_KWP)), eco = conta * PARCELA;
+    var r = calcular(conta, uf), kwp = r.kwp, placas = r.placas, eco = r.eco;
+    // Atualiza a projeção de economia com os mesmos dados.
+    document.dispatchEvent(new CustomEvent('cinetica:simulacao', { detail: r }));
     var msg = 'Olá! Fiz a simulação no site: conta média de ' + brl(conta) + ', em ' + cidade + '/' + uf + '. Gostaria de um orçamento.';
     var link = WHATSAPP ? 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg) : '#contato';
 

@@ -287,6 +287,30 @@ body.menu-aberto { overflow: hidden; }
 .painel--escuro .titulo-secao { color: #fff; }
 .painel--lima { background: var(--lima); color: var(--verde); }
 
+/* ---------- Fundo com parallax (seção Soluções) ---------- */
+.secao--parallax { position: relative; isolation: isolate; overflow: hidden; }
+.fundo-parallax { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.fundo-parallax img {
+  position: absolute; left: 0; top: -14%; width: 100%; height: 128%;
+  object-fit: cover; object-position: center 30%;
+}
+/* Sobreposição verde-escura: garante contraste para títulos, textos e botões sobre a foto. */
+.fundo-parallax::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 50% at 88% 0%, rgba(184, 243, 74, .12), transparent 70%),
+    linear-gradient(180deg, rgba(7, 59, 42, .93) 0%, rgba(7, 59, 42, .80) 45%, rgba(7, 59, 42, .90) 100%);
+}
+.secao--parallax .cartao { background: rgba(7, 59, 42, .42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.secao--parallax .cartao:hover { background: rgba(7, 59, 42, .58); }
+@media (min-width: 1024px) {
+  .js .fundo-parallax img { will-change: transform; }
+}
+/* Telas menores e redução de movimento: imagem fixa, sem parallax (o JS também não move). */
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .fundo-parallax img { top: 0; height: 100%; transform: none !important; }
+}
+
 /* ---------- Soluções: cartões ---------- */
 .solucoes { display: grid; gap: 1rem; }
 .cartao {

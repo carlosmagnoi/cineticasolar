@@ -95,6 +95,132 @@
     document.querySelectorAll('main section[id]').forEach(function (s) { obsSecao.observe(s); });
   }
 
+  /* ---------- Sugestões de cidade enquanto digita ---------- */
+  // Base: municípios do IBGE (dados/municipios.json), baixada só quando o campo recebe foco.
+  (function () {
+    var caixa = document.querySelector('[data-cidades]');
+    if (!caixa) return;
+    var campo = caixa.querySelector('input');
+    var lista = caixa.querySelector('[role="listbox"]');
+    var status = caixa.querySelector('[data-cidades-status]');
+    var selectUf = campo.form && campo.form.querySelector('select[name="uf"]');
+    var MAX = 8;
+    var cidades = null, carregando = null, itens = [], ativo = -1;
+
+    var semAcento = function (t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); };
+
+    function carregar() {
+      if (cidades || carregando) return carregando;
+      carregando = fetch(caixa.getAttribute('data-cidades'))
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (dados) {
+          cidades = dados.map(function (c) { return { nome: c[0], uf: c[1], capital: c[2] === 1, chave: semAcento(c[0]) }; });
+          if (document.activeElement === campo) atualizar();
+        })
+        .catch(function () { carregando = null; }); // sem a base, o campo continua funcionando como texto livre
+      return carregando;
+    }
+
+    function buscar(termo) {
+      var t = semAcento(termo);
+      if (t.length < 2 || !cidades) return [];
+      var uf = selectUf && selectUf.value;
+      var achados = [];
+      for (var i = 0; i < cidades.length; i++) {
+        var c = cidades[i];
+        if (uf && c.uf !== uf) continue;
+        var pos = c.chave.indexOf(t);
+        if (pos === -1) continue;
+        // Ordem: nome exato, começa com o termo, palavra que começa com o termo, contém o termo.
+        var nivel = c.chave === t ? 0 : pos === 0 ? 1 : c.chave.charAt(pos - 1) === ' ' ? 2 : 3;
+        achados.push({ c: c, nivel: nivel, pos: pos });
+      }
+      achados.sort(function (a, b) {
+        return a.nivel - b.nivel || (b.c.capital - a.c.capital) || a.c.nome.localeCompare(b.c.nome, 'pt-BR') || a.c.uf.localeCompare(b.c.uf);
+      });
+      return achados.slice(0, MAX);
+    }
+
+    function abrir(aberto) {
+      lista.hidden = !aberto;
+      campo.setAttribute('aria-expanded', String(aberto));
+      if (!aberto) { ativo = -1; campo.removeAttribute('aria-activedescendant'); }
+    }
+
+    function marcarAtivo(i) {
+      var opcoes = lista.querySelectorAll('[role="option"]');
+      if (!opcoes.length) return;
+      ativo = (i + opcoes.length) % opcoes.length;
+      opcoes.forEach(function (o, j) { o.setAttribute('aria-selected', String(j === ativo)); });
+      campo.setAttribute('aria-activedescendant', opcoes[ativo].id);
+      opcoes[ativo].scrollIntoView({ block: 'nearest' });
+    }
+
+    function atualizar() {
+      var termo = campo.value;
+      if (semAcento(termo).length < 2) { abrir(false); status.textContent = ''; return; }
+      if (!cidades) { carregar(); return; }
+      itens = buscar(termo);
+      lista.textContent = '';
+      ativo = -1;
+      if (!itens.length) {
+        var vazio = document.createElement('li');
+        vazio.className = 'sugestoes__vazio';
+        vazio.setAttribute('role', 'presentation');
+        vazio.textContent = 'Nenhuma cidade encontrada' + (selectUf && selectUf.value ? ' em ' + selectUf.value : '') + '.';
+        lista.appendChild(vazio);
+        status.textContent = 'Nenhuma cidade encontrada.';
+        abrir(true);
+        return;
+      }
+      var tam = semAcento(termo).length;
+      itens.forEach(function (it, i) {
+        var li = document.createElement('li');
+        li.id = 'cidade-opcao-' + i;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        var nome = document.createElement('span');
+        // destaca o trecho digitado (a posição vale também no nome com acento)
+        nome.appendChild(document.createTextNode(it.c.nome.slice(0, it.pos)));
+        var m = document.createElement('mark');
+        m.textContent = it.c.nome.slice(it.pos, it.pos + tam);
+        nome.appendChild(m);
+        nome.appendChild(document.createTextNode(it.c.nome.slice(it.pos + tam)));
+        var uf = document.createElement('small');
+        uf.textContent = it.c.uf;
+        li.appendChild(nome);
+        li.appendChild(uf);
+        li.addEventListener('mousedown', function (e) { e.preventDefault(); escolher(i); });
+        lista.appendChild(li);
+      });
+      status.textContent = itens.length + (itens.length === 1 ? ' cidade sugerida.' : ' cidades sugeridas.') + ' Use as setas para escolher.';
+      abrir(true);
+    }
+
+    function escolher(i) {
+      var c = itens[i] && itens[i].c;
+      if (!c) return;
+      campo.value = c.nome;
+      if (selectUf) { selectUf.value = c.uf; selectUf.removeAttribute('aria-invalid'); }
+      campo.removeAttribute('aria-invalid');
+      status.textContent = c.nome + ', ' + c.uf + ' selecionada.';
+      abrir(false);
+    }
+
+    campo.addEventListener('focus', carregar);
+    campo.addEventListener('input', atualizar);
+    if (selectUf) selectUf.addEventListener('change', function () { if (document.activeElement === campo) atualizar(); });
+    campo.addEventListener('keydown', function (e) {
+      var aberto = !lista.hidden && itens.length;
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!aberto) atualizar(); else marcarAtivo(ativo + 1); }
+      else if (e.key === 'ArrowUp' && aberto) { e.preventDefault(); marcarAtivo(ativo - 1); }
+      else if (e.key === 'Enter' && aberto && ativo > -1) { e.preventDefault(); escolher(ativo); }
+      else if (e.key === 'Escape' && !lista.hidden) { e.preventDefault(); abrir(false); }
+      else if (e.key === 'Tab') { abrir(false); }
+    });
+    campo.addEventListener('blur', function () { abrir(false); });
+  })();
+
   /* ---------- Simulador (mesma fórmula da versão anterior) ---------- */
   var TARIFA = 0.95, PERDAS = 0.78, PLACA_KWP = 0.6, PARCELA = 0.85;
   var HSP = { AC: 4.5, AL: 5.3, AP: 4.8, AM: 4.5, BA: 5.5, CE: 5.6, DF: 5.4, ES: 5.0, GO: 5.4, MA: 5.2, MT: 5.3, MS: 5.2, MG: 5.4,

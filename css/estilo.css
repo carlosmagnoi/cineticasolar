@@ -407,7 +407,7 @@ body.menu-aberto { overflow: hidden; }
 /* ---------- Rodapé ---------- */
 .rodape { margin-top: clamp(.5rem, 1.5vw, 1.25rem); padding-block: 4rem 2rem; background: var(--grafite); color: rgba(255, 255, 255, .75); }
 .rodape__grade { display: grid; gap: 2.5rem; }
-.rodape__logo { display: inline-grid; place-items: center; padding: 14px 18px; border-radius: 20px; background: #fff; }
+.rodape__logo { display: inline-block; }
 .rodape__logo img { height: 112px; width: auto; }
 .rodape__marca p { margin-top: 1.25rem; max-width: 24rem; font-size: .95rem; }
 .rodape__nav { display: grid; gap: .65rem; align-content: start; }

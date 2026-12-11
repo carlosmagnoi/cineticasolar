@@ -292,7 +292,9 @@ body.menu-aberto { overflow: hidden; }
 .cartao__icone svg { width: 26px; height: 26px; fill: none; stroke: var(--verde); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .cartao h3 { font-family: var(--fonte-titulo); font-weight: 800; font-size: 1.5rem; letter-spacing: -.025em; }
 .cartao p { margin-top: .5rem; color: rgba(255, 255, 255, .74); }
-.cartao .link-seta { align-self: flex-start; margin-top: auto; padding-top: 2rem; color: var(--lima); }
+.junto { white-space: nowrap; }
+.cartao .link-seta svg { display: inline-block; vertical-align: -3px; margin-left: .4rem; }
+.cartao .link-seta { display: block; margin-top: auto; padding-top: 2rem; color: var(--lima); }
 .cartao .link-seta::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* cartão inteiro clicável */
 .cartao:hover { background: rgba(255, 255, 255, .09); border-color: rgba(184, 243, 74, .55); transform: translateY(-4px); }
 .cartao:hover .cartao__icone { transform: rotate(-6deg); background: var(--vivo); }
@@ -304,7 +306,6 @@ body.menu-aberto { overflow: hidden; }
 @media (min-width: 1100px) {
   .solucoes { grid-template-columns: repeat(4, 1fr); }
   .cartao { min-height: 360px; }
-  .cartao:nth-child(even) { margin-top: 3rem; }
 }
 
 /* ---------- Simulador ---------- */

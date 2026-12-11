@@ -205,6 +205,7 @@
       campo.removeAttribute('aria-invalid');
       status.textContent = c.nome + ', ' + c.uf + ' selecionada.';
       abrir(false);
+      campo.dispatchEvent(new Event('change', { bubbles: true })); // atualiza a projeção com o novo estado
     }
 
     campo.addEventListener('focus', carregar);
@@ -221,63 +222,89 @@
     campo.addEventListener('blur', function () { abrir(false); });
   })();
 
-  /* ---------- Simulador (mesma fórmula da versão anterior) ---------- */
-  var TARIFA = 0.95, PERDAS = 0.78, PLACA_KWP = 0.6, PARCELA = 0.85;
-  var HSP = { AC: 4.5, AL: 5.3, AP: 4.8, AM: 4.5, BA: 5.5, CE: 5.6, DF: 5.4, ES: 5.0, GO: 5.4, MA: 5.2, MT: 5.3, MS: 5.2, MG: 5.4,
-    PA: 4.8, PB: 5.6, PR: 4.7, PE: 5.5, PI: 5.6, RJ: 5.0, RN: 5.7, RS: 4.6, RO: 4.7, RR: 4.9, SC: 4.5, SP: 4.9, SE: 5.3, TO: 5.4 };
-  var brl = function (v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }); };
-  // Cálculo único, usado pelo simulador e pela projeção de economia (js/projecao.js).
-  function calcular(conta, uf) {
-    var kwp = (conta / TARIFA) / ((HSP[uf] || 5) * 30 * PERDAS);
-    return { conta: conta, uf: uf, kwp: kwp, placas: Math.max(1, Math.ceil(kwp / PLACA_KWP)), eco: conta * PARCELA, parcela: PARCELA };
-  }
-  window.Cinetica = { calcular: calcular, brl: brl, semMovimento: semMovimento };
+  /* ---------- Simulador ---------- */
+  // Os cálculos ficam em js/calculo.js (window.Cinetica.calcular), compartilhado com a projeção.
+  var C = window.Cinetica || {};
+  C.semMovimento = semMovimento;
   var form = document.querySelector('#simulador form');
-  if (!form) return;
+  if (!form || !C.calcular) return;
   var erro = form.querySelector('.formulario__erro');
+  var simulado = false; // o resultado detalhado aparece depois do primeiro envio
 
   function marcar(campo, invalido) {
     if (invalido) campo.setAttribute('aria-invalid', 'true'); else campo.removeAttribute('aria-invalid');
   }
-  form.addEventListener('input', function (e) { marcar(e.target, false); });
+
+  // Lê o formulário uma vez: a mesma entrada vai para o simulador e para a projeção.
+  function lerEntrada() {
+    var f = new FormData(form);
+    var n = function (nome) { return C.lerNumero(f.get(nome)); };
+    return {
+      conta: n('conta'), uf: String(f.get('uf') || ''), cidade: String(f.get('cidade') || '').trim(),
+      ligacao: String(f.get('ligacao') || ''), consumo: n('consumo'), outras: n('outras'),
+      investimento: n('investimento'), reajuste: n('reajuste'), degradacao: n('degradacao')
+    };
+  }
+
+  function linkWhatsApp(entrada, r) {
+    var msg = 'Olá! Fiz a simulação no site: conta média de ' + C.brl(entrada.conta) +
+      (entrada.cidade && entrada.uf ? ', em ' + entrada.cidade + '/' + entrada.uf : '') +
+      (r && !r.erro ? ', economia estimada de ' + C.brl(r.economiaMes) + ' por mês' : '') + '. Gostaria de um orçamento.';
+    return WHATSAPP ? 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg) : '#contato';
+  }
+
+  function mostrarResultado(entrada, r) {
+    var div = document.getElementById('resultado');
+    var novo = !div;
+    if (novo) { div = document.createElement('div'); div.id = 'resultado'; div.className = 'resultado'; div.setAttribute('aria-live', 'polite'); }
+    div.innerHTML =
+      '<dl class="resultado__grade">' +
+      '<div class="resultado__item resultado__item--destaque"><dt>Economia estimada por mês</dt><dd>' + C.brl(r.economiaMes) + '</dd></div>' +
+      '<div class="resultado__item resultado__item--destaque"><dt>Em 20 anos</dt><dd>' + C.brl(r.marcos[20]) + '</dd></div>' +
+      '<div class="resultado__item"><dt>Potência do sistema</dt><dd>' + C.numero(r.kwp) + ' kWp</dd></div>' +
+      '<div class="resultado__item"><dt>Placas solares</dt><dd>cerca de ' + r.placas + '</dd></div></dl>' +
+      '<p class="resultado__nota">Estimativa. O valor real depende de análise técnica do imóvel, da tarifa e das regras da distribuidora. ' +
+      '<a href="#projecao">Ver a projeção completa</a></p>' +
+      '<a href="' + linkWhatsApp(entrada, r) + '" target="_blank" rel="noopener noreferrer" class="btn btn--primario btn--largo">Solicitar orçamento</a>';
+    if (novo) { form.parentNode.appendChild(div); div.classList.add('is-novo'); }
+  }
+
+  // Atualização em tempo real: cada alteração recalcula e avisa a projeção.
+  var agendado = null;
+  function recalcular() {
+    agendado = null;
+    var entrada = lerEntrada();
+    var r = C.calcular(entrada);
+    marcar(form.outras, r.erro === 'outras');
+    if (r.erro === 'outras') { erro.textContent = 'As taxas informadas não podem ser maiores que a conta.'; erro.hidden = false; }
+    else if (erro.getAttribute('data-tipo') !== 'envio' || (entrada.conta > 0 && entrada.cidade && entrada.uf)) { erro.hidden = true; erro.removeAttribute('data-tipo'); }
+    document.dispatchEvent(new CustomEvent('cinetica:simulacao', { detail: { entrada: entrada, resultado: r, link: linkWhatsApp(entrada, r) } }));
+    if (simulado && !r.erro) mostrarResultado(entrada, r);
+  }
+  function agendar() { if (!agendado) agendado = setTimeout(recalcular, 120); }
+
+  form.addEventListener('input', function (e) { marcar(e.target, false); agendar(); });
+  form.addEventListener('change', agendar); // seleção de estado, ligação e cidade sugerida
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = new FormData(form);
-    var conta = Number(String(f.get('conta') || '').replace(/[^\d,.]/g, '').replace(/\./g, '').replace(',', '.'));
-    var uf = String(f.get('uf') || ''), cidade = String(f.get('cidade') || '').trim();
-
+    var entrada = lerEntrada();
     var problemas = [];
-    marcar(form.conta, !(conta > 0)); if (!(conta > 0)) problemas.push('o valor da conta');
-    marcar(form.cidade, !cidade); if (!cidade) problemas.push('a cidade');
-    marcar(form.uf, !uf); if (!uf) problemas.push('o estado');
+    marcar(form.conta, !(entrada.conta > 0)); if (!(entrada.conta > 0)) problemas.push('o valor da conta');
+    marcar(form.cidade, !entrada.cidade); if (!entrada.cidade) problemas.push('a cidade');
+    marcar(form.uf, !entrada.uf); if (!entrada.uf) problemas.push('o estado');
     if (problemas.length) {
       erro.textContent = 'Informe ' + problemas.join(', ').replace(/, ([^,]*)$/, ' e $1') + '.';
+      erro.setAttribute('data-tipo', 'envio');
       erro.hidden = false;
       form.querySelector('[aria-invalid="true"]').focus();
       return;
     }
+    erro.removeAttribute('data-tipo');
     erro.hidden = true;
-
-    var r = calcular(conta, uf), kwp = r.kwp, placas = r.placas, eco = r.eco;
-    // Atualiza a projeção de economia com os mesmos dados.
-    document.dispatchEvent(new CustomEvent('cinetica:simulacao', { detail: r }));
-    var msg = 'Olá! Fiz a simulação no site: conta média de ' + brl(conta) + ', em ' + cidade + '/' + uf + '. Gostaria de um orçamento.';
-    var link = WHATSAPP ? 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg) : '#contato';
-
-    var div = document.getElementById('resultado') || document.createElement('div');
-    div.id = 'resultado';
-    div.className = 'resultado';
-    div.setAttribute('aria-live', 'polite');
-    div.innerHTML =
-      '<dl class="resultado__grade">' +
-      '<div class="resultado__item resultado__item--destaque"><dt>Economia estimada por mês</dt><dd>até ' + brl(eco) + '</dd></div>' +
-      '<div class="resultado__item resultado__item--destaque"><dt>Por ano</dt><dd>até ' + brl(eco * 12) + '</dd></div>' +
-      '<div class="resultado__item"><dt>Potência do sistema</dt><dd>' + kwp.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' kWp</dd></div>' +
-      '<div class="resultado__item"><dt>Placas solares</dt><dd>cerca de ' + placas + '</dd></div></dl>' +
-      '<p class="resultado__nota">Estimativa aproximada. O valor real depende de análise técnica do imóvel, da tarifa e das regras da distribuidora.</p>' +
-      '<a href="' + link + '" target="_blank" rel="noopener noreferrer" class="btn btn--primario btn--largo">Solicitar orçamento</a>';
-    form.parentNode.appendChild(div);
-    div.classList.remove('is-novo'); void div.offsetWidth; div.classList.add('is-novo');
+    var r = C.calcular(entrada);
+    if (r.erro) { recalcular(); return; }
+    simulado = true;
+    recalcular();
   });
 })();

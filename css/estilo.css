@@ -425,7 +425,8 @@ body.menu-aberto { overflow: hidden; }
 }
 .js [data-reveal].is-visivel { opacity: 1; transform: none; }
 @media (max-width: 767px) {
-  .js [data-reveal] { transform: translate3d(0, 14px, 0); transition-duration: .55s; transition-delay: 0ms; }
+  /* Celular: cada bloco sobe e aparece ao entrar na tela, sem atraso entre eles */
+  .js [data-reveal] { transform: translate3d(0, 24px, 0); transition-duration: .7s; transition-delay: 0ms; }
 }
 
 /* ---------- Movimento reduzido ---------- */

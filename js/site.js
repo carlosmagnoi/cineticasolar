@@ -41,7 +41,7 @@
   var simulador = document.querySelector('.simulador__caixa');
   function naTela(el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.top < window.innerHeight * .85 && r.bottom > 0; }
   var camadas = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
-  // Fundo da seção Soluções: a foto se move mais devagar que o conteúdo (só em telas grandes).
+  // Fundos com foto (seção Soluções e tela de resultados): a foto se move mais devagar que o conteúdo (só em telas grandes).
   var fundos = Array.prototype.slice.call(document.querySelectorAll('[data-parallax-fundo]'));
   var VELOCIDADE_FUNDO = 0.12, FOLGA_FUNDO = 0.14; // folga = parte da imagem que sobra acima e abaixo (CSS: top -14%)
   var pendente = false;
@@ -68,7 +68,7 @@
       fundos.forEach(function (img) {
         if (!mover) { img.style.transform = ''; return; }
         var r = img.parentNode.parentNode.getBoundingClientRect();
-        if (r.bottom < -100 || r.top > vh + 100) return; // fora da tela: não recalcula
+        if (!r.height || r.bottom < -100 || r.top > vh + 100) return; // oculto ou fora da tela: não recalcula
         var limite = r.height * FOLGA_FUNDO;
         var desloc = (vh / 2 - (r.top + r.height / 2)) * VELOCIDADE_FUNDO;
         desloc = Math.max(-limite, Math.min(limite, desloc));
@@ -76,9 +76,11 @@
       });
     }
   }
-  window.addEventListener('scroll', function () {
+  // Captura a rolagem da página e também a de áreas com rolagem própria,
+  // como a tela de resultados do simulador (que usa o mesmo fundo com parallax).
+  document.addEventListener('scroll', function () {
     if (!pendente) { pendente = true; requestAnimationFrame(aoRolar); }
-  }, { passive: true });
+  }, { passive: true, capture: true });
   window.addEventListener('resize', aoRolar);
   aoRolar();
 

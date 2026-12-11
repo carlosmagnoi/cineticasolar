@@ -452,6 +452,7 @@
     atualizarTudo();
     el.titulo.focus({ preventScroll: true });
     requestAnimationFrame(prepararGraficos);
+    tela.dispatchEvent(new Event('scroll')); // posiciona o fundo com parallax (js/site.js) logo ao abrir
   }
 
   function fechar(campo) {

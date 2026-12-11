@@ -143,7 +143,7 @@ button, input, select { font: inherit; color: inherit; }
 .topo.is-rolado { border-bottom-color: var(--linha); background: rgba(247, 250, 248, .92); }
 .topo__linha { height: var(--topo); display: flex; align-items: center; gap: 1rem; }
 .topo__marca { display: flex; align-items: center; gap: .6rem; margin-right: auto; }
-.topo__marca img { height: 46px; width: auto; mix-blend-mode: multiply; }
+.topo__marca img { height: 44px; width: auto; }
 .topo__marca span { font-family: var(--fonte-titulo); font-weight: 800; font-size: 1.1rem; letter-spacing: -.02em; color: var(--verde); }
 .topo__marca b { font-weight: 800; color: var(--vivo); margin-left: .25rem; }
 .topo__nav { display: none; }
@@ -407,8 +407,8 @@ body.menu-aberto { overflow: hidden; }
 /* ---------- Rodapé ---------- */
 .rodape { margin-top: clamp(.5rem, 1.5vw, 1.25rem); padding-block: 4rem 2rem; background: var(--grafite); color: rgba(255, 255, 255, .75); }
 .rodape__grade { display: grid; gap: 2.5rem; }
-.rodape__logo { display: inline-grid; place-items: center; width: 76px; height: 76px; border-radius: 20px; background: #fff; }
-.rodape__logo img { height: 60px; width: auto; }
+.rodape__logo { display: inline-grid; place-items: center; padding: 14px 18px; border-radius: 20px; background: #fff; }
+.rodape__logo img { height: 112px; width: auto; }
 .rodape__marca p { margin-top: 1.25rem; max-width: 24rem; font-size: .95rem; }
 .rodape__nav { display: grid; gap: .65rem; align-content: start; }
 .rodape__nav a, .rodape__contato a { color: #fff; transition: color .2s; }

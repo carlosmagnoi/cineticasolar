@@ -18,13 +18,13 @@
   <link rel="preload" href="fontes/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Ao alterar css/estilo.css ou os arquivos em js/, aumente o número de ?v= para o navegador baixar a versão nova. -->
-  <link rel="stylesheet" href="css/estilo.css?v=16">
+  <link rel="stylesheet" href="css/estilo.css?v=17">
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"LocalBusiness","name":"Cinética Solar","description":"Venda, projeto e instalação de sistemas de energia solar para residências e empresas.","telephone":"+55 62 99494-0108","image":"logo-completa.png","sameAs":["https://www.instagram.com/cineticasolar/"]}
   </script>
   <script src="js/calculo.js?v=2" defer></script>
-  <script src="js/site.js?v=16" defer></script>
+  <script src="js/site.js?v=17" defer></script>
   <script src="js/projecao.js?v=4" defer></script>
 </head>
 <body>
@@ -137,7 +137,14 @@
     </section>
 
     <!-- ============ SOLUÇÕES (painel escuro) ============ -->
-    <section id="solucoes" class="secao painel painel--escuro">
+    <section id="solucoes" class="secao painel painel--escuro secao--parallax">
+      <div class="fundo-parallax" aria-hidden="true">
+        <picture>
+          <source type="image/avif" srcset="imagens/fundo-solucoes-800.avif 800w, imagens/fundo-solucoes-1200.avif 1200w" sizes="100vw">
+          <source type="image/webp" srcset="imagens/fundo-solucoes-800.webp 800w, imagens/fundo-solucoes-1200.webp 1200w" sizes="100vw">
+          <img src="imagens/fundo-solucoes-1200.webp" alt="" width="1200" height="800" loading="lazy" decoding="async" data-parallax-fundo>
+        </picture>
+      </div>
       <div class="container">
         <div class="cabecalho-secao">
           <p class="rotulo rotulo--claro" data-reveal>Soluções</p>

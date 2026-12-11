@@ -41,6 +41,9 @@
   var simulador = document.querySelector('.simulador__caixa');
   function naTela(el) { if (!el) return false; var r = el.getBoundingClientRect(); return r.top < window.innerHeight * .85 && r.bottom > 0; }
   var camadas = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  // Fundo da seção Soluções: a foto se move mais devagar que o conteúdo (só em telas grandes).
+  var fundos = Array.prototype.slice.call(document.querySelectorAll('[data-parallax-fundo]'));
+  var VELOCIDADE_FUNDO = 0.12, FOLGA_FUNDO = 0.14; // folga = parte da imagem que sobra acima e abaixo (CSS: top -14%)
   var pendente = false;
 
   function aoRolar() {
@@ -57,6 +60,19 @@
       var ativo = telaGrande.matches && !semMovimento.matches && y < hero.offsetHeight + 200;
       camadas.forEach(function (c) {
         c.style.transform = ativo ? 'translate3d(0,' + (y * Number(c.dataset.parallax)).toFixed(1) + 'px,0)' : '';
+      });
+    }
+
+    if (fundos.length) {
+      var mover = telaGrande.matches && !semMovimento.matches, vh = window.innerHeight;
+      fundos.forEach(function (img) {
+        if (!mover) { img.style.transform = ''; return; }
+        var r = img.parentNode.parentNode.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return; // fora da tela: não recalcula
+        var limite = r.height * FOLGA_FUNDO;
+        var desloc = (vh / 2 - (r.top + r.height / 2)) * VELOCIDADE_FUNDO;
+        desloc = Math.max(-limite, Math.min(limite, desloc));
+        img.style.transform = 'translate3d(0,' + desloc.toFixed(1) + 'px,0)';
       });
     }
   }

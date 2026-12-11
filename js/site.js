@@ -223,88 +223,112 @@
   })();
 
   /* ---------- Simulador ---------- */
-  // Os cálculos ficam em js/calculo.js (window.Cinetica.calcular), compartilhado com a projeção.
+  // Fluxo: preencher -> "Simular minha economia" -> validar -> calcular -> abrir a tela de resultados
+  // (js/projecao.js). Os cálculos ficam só em js/calculo.js (window.Cinetica.calcular).
   var C = window.Cinetica || {};
   C.semMovimento = semMovimento;
   var form = document.querySelector('#simulador form');
   if (!form || !C.calcular) return;
   var erro = form.querySelector('.formulario__erro');
-  var simulado = false; // o resultado detalhado aparece depois do primeiro envio
+  var CHAVE = 'cinetica:simulador';
+  var CAMPOS = ['conta', 'cidade', 'uf', 'ligacao', 'periodo', 'consumo', 'outras', 'investimento', 'reajuste', 'degradacao'];
 
   function marcar(campo, invalido) {
     if (invalido) campo.setAttribute('aria-invalid', 'true'); else campo.removeAttribute('aria-invalid');
   }
+  function mostrarErro(texto) { erro.textContent = texto; erro.hidden = !texto; }
 
-  // Lê o formulário uma vez: a mesma entrada vai para o simulador e para a projeção.
+  // Os campos do formulário são a única fonte dos dados da simulação.
   function lerEntrada() {
     var f = new FormData(form);
     var n = function (nome) { return C.lerNumero(f.get(nome)); };
     return {
       conta: n('conta'), uf: String(f.get('uf') || ''), cidade: String(f.get('cidade') || '').trim(),
-      ligacao: String(f.get('ligacao') || ''), consumo: n('consumo'), outras: n('outras'),
-      investimento: n('investimento'), reajuste: n('reajuste'), degradacao: n('degradacao')
+      ligacao: String(f.get('ligacao') || ''), periodo: Number(f.get('periodo')) || 20,
+      consumo: n('consumo'), outras: n('outras'), investimento: n('investimento'),
+      reajuste: n('reajuste'), degradacao: n('degradacao')
     };
   }
 
   function linkWhatsApp(entrada, r) {
     var msg = 'Olá! Fiz a simulação no site: conta média de ' + C.brl(entrada.conta) +
       (entrada.cidade && entrada.uf ? ', em ' + entrada.cidade + '/' + entrada.uf : '') +
-      (r && !r.erro ? ', economia estimada de ' + C.brl(r.economiaMes) + ' por mês' : '') + '. Gostaria de um orçamento.';
-    return WHATSAPP ? 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg) : '#contato';
+      ', economia estimada de ' + C.brl(r.economiaMes) + ' por mês. Gostaria de um orçamento.';
+    return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
   }
 
-  function mostrarResultado(entrada, r) {
-    var div = document.getElementById('resultado');
-    var novo = !div;
-    if (novo) { div = document.createElement('div'); div.id = 'resultado'; div.className = 'resultado'; div.setAttribute('aria-live', 'polite'); }
-    div.innerHTML =
-      '<dl class="resultado__grade">' +
-      '<div class="resultado__item resultado__item--destaque"><dt>Economia estimada por mês</dt><dd>' + C.brl(r.economiaMes) + '</dd></div>' +
-      '<div class="resultado__item resultado__item--destaque"><dt>Em 20 anos</dt><dd>' + C.brl(r.marcos[20]) + '</dd></div>' +
-      '<div class="resultado__item"><dt>Potência do sistema</dt><dd>' + C.numero(r.kwp) + ' kWp</dd></div>' +
-      '<div class="resultado__item"><dt>Placas solares</dt><dd>cerca de ' + r.placas + '</dd></div></dl>' +
-      '<p class="resultado__nota">Estimativa. O valor real depende de análise técnica do imóvel, da tarifa e das regras da distribuidora. ' +
-      '<a href="#projecao">Ver a projeção completa</a></p>' +
-      '<a href="' + linkWhatsApp(entrada, r) + '" target="_blank" rel="noopener noreferrer" class="btn btn--primario btn--largo">Solicitar orçamento</a>';
-    if (novo) { form.parentNode.appendChild(div); div.classList.add('is-novo'); }
+  // Guarda o que foi digitado só nesta aba, para manter os dados ao voltar ou recarregar.
+  function salvar() {
+    var dados = {};
+    CAMPOS.forEach(function (nome) { if (form.elements[nome]) dados[nome] = form.elements[nome].value; });
+    try { sessionStorage.setItem(CHAVE, JSON.stringify(dados)); } catch (e) { /* navegação privada: segue sem salvar */ }
+  }
+  function restaurar() {
+    var dados;
+    try { dados = JSON.parse(sessionStorage.getItem(CHAVE) || 'null'); } catch (e) { dados = null; }
+    if (!dados) return false;
+    CAMPOS.forEach(function (nome) { if (form.elements[nome] && dados[nome] != null) form.elements[nome].value = dados[nome]; });
+    var opcionais = ['consumo', 'outras', 'investimento', 'reajuste', 'degradacao'].some(function (n) { return dados[n]; });
+    if (opcionais) form.querySelector('.refinar').open = true;
+    return true;
   }
 
-  // Atualização em tempo real: cada alteração recalcula e avisa a projeção.
-  var agendado = null;
-  function recalcular() {
-    agendado = null;
-    var entrada = lerEntrada();
-    var r = C.calcular(entrada);
-    marcar(form.outras, r.erro === 'outras');
-    if (r.erro === 'outras') { erro.textContent = 'As taxas informadas não podem ser maiores que a conta.'; erro.hidden = false; }
-    else if (erro.getAttribute('data-tipo') !== 'envio' || (entrada.conta > 0 && entrada.cidade && entrada.uf)) { erro.hidden = true; erro.removeAttribute('data-tipo'); }
-    document.dispatchEvent(new CustomEvent('cinetica:simulacao', { detail: { entrada: entrada, resultado: r, link: linkWhatsApp(entrada, r) } }));
-    if (simulado && !r.erro) mostrarResultado(entrada, r);
-  }
-  function agendar() { if (!agendado) agendado = setTimeout(recalcular, 120); }
-
-  form.addEventListener('input', function (e) { marcar(e.target, false); agendar(); });
-  form.addEventListener('change', agendar); // seleção de estado, ligação e cidade sugerida
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var entrada = lerEntrada();
+  function validar(entrada) {
     var problemas = [];
     marcar(form.conta, !(entrada.conta > 0)); if (!(entrada.conta > 0)) problemas.push('o valor da conta');
     marcar(form.cidade, !entrada.cidade); if (!entrada.cidade) problemas.push('a cidade');
     marcar(form.uf, !entrada.uf); if (!entrada.uf) problemas.push('o estado');
-    if (problemas.length) {
-      erro.textContent = 'Informe ' + problemas.join(', ').replace(/, ([^,]*)$/, ' e $1') + '.';
-      erro.setAttribute('data-tipo', 'envio');
-      erro.hidden = false;
-      form.querySelector('[aria-invalid="true"]').focus();
-      return;
-    }
-    erro.removeAttribute('data-tipo');
-    erro.hidden = true;
+    if (problemas.length) return 'Informe ' + problemas.join(', ').replace(/, ([^,]*)$/, ' e $1') + '.';
+    return '';
+  }
+
+  // Valida, calcula e entrega o resultado para a tela de projeção. Retorna true se abriu.
+  function simular(opcoes) {
+    var entrada = lerEntrada();
+    var problema = validar(entrada);
+    if (problema) { mostrarErro(problema); return false; }
     var r = C.calcular(entrada);
-    if (r.erro) { recalcular(); return; }
-    simulado = true;
-    recalcular();
+    if (r.erro === 'outras') {
+      marcar(form.outras, true);
+      form.querySelector('.refinar').open = true;
+      mostrarErro('A iluminação pública e as taxas não podem ser maiores que a conta.');
+      return false;
+    }
+    mostrarErro('');
+    salvar();
+    document.dispatchEvent(new CustomEvent('cinetica:resultado', {
+      detail: { entrada: entrada, resultado: r, link: linkWhatsApp(entrada, r), restaurado: !!(opcoes && opcoes.restaurado) }
+    }));
+    return true;
+  }
+
+  form.addEventListener('input', function (e) {
+    marcar(e.target, false);
+    if (!erro.hidden && !validar(lerEntrada())) mostrarErro('');
   });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!simular()) { var invalido = form.querySelector('[aria-invalid="true"]'); if (invalido) invalido.focus(); }
+  });
+
+  // A tela de resultados pede para voltar ao formulário ("Refazer simulação"): os dados continuam preenchidos.
+  document.addEventListener('cinetica:editar', function (e) {
+    var alvo = (e.detail && e.detail.campo && form.elements[e.detail.campo]) || form.conta;
+    var detalhes = alvo.closest('details');
+    if (detalhes) detalhes.open = true;
+    alvo.scrollIntoView({ behavior: 'auto', block: 'center' });
+    alvo.focus({ preventScroll: true });
+  });
+
+  // Ao recarregar a página na tela de resultados, refaz a simulação com os dados salvos.
+  // (espera o DOMContentLoaded para que js/projecao.js já esteja ouvindo)
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // a volta ao formulário é feita acima
+  var veioDoResultado = location.hash === '#resultado';
+  var temDados = restaurar();
+  if (veioDoResultado) {
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!(temDados && simular({ restaurado: true }))) history.replaceState(null, '', location.pathname + location.search);
+    });
+  }
 })();

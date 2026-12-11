@@ -407,7 +407,12 @@ body.menu-aberto { overflow: hidden; }
 .rodape__social-icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); transition: background-color .25s, color .25s, transform .25s var(--curva); }
 .rodape__social-icone svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rodape__social:hover .rodape__social-icone { background: var(--lima); color: var(--verde); transform: rotate(-6deg); }
-.rodape__base { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .85rem; color: rgba(255, 255, 255, .6); }
+.rodape__social-icone--imagem, .rodape__social:hover .rodape__social-icone--imagem { background: transparent; }
+.rodape__social-icone--imagem img { width: 36px; height: 36px; }
+.rodape__base { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .85rem; color: rgba(255, 255, 255, .6); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
+.rodape__credito { font-size: .75rem; }
+.rodape__credito a { text-decoration: underline; text-underline-offset: 2px; }
+.rodape__credito a:hover { color: #fff; }
 @media (min-width: 768px) { .rodape__grade { grid-template-columns: 2fr 1fr 1fr; } }
 
 /* ---------- WhatsApp flutuante ---------- */
@@ -415,14 +420,14 @@ body.menu-aberto { overflow: hidden; }
   position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 40;
   width: 58px; height: 58px; border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--vivo); color: var(--verde);
+  background: transparent;
   box-shadow: 0 12px 28px -10px rgba(7, 59, 42, .55);
   transition: opacity .3s, transform .3s var(--curva), background-color .2s;
 }
-.wpp-flutuante svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.wpp-flutuante:hover { background: var(--lima); transform: scale(1.06); }
+.wpp-flutuante img { width: 100%; height: 100%; }
+.wpp-flutuante:hover { transform: scale(1.06); }
 .js .wpp-flutuante:not(.is-visivel) { opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none; visibility: hidden; }
-.icone-wpp { width: 20px !important; height: 20px !important; }
+.icone-wpp { width: 22px; height: 22px; flex: none; }
 
 /* ---------- Revelação ao rolar ---------- */
 .js [data-reveal] {

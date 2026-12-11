@@ -190,16 +190,8 @@ body.menu-aberto { overflow: hidden; }
 .hero { padding-top: calc(var(--topo) + clamp(2rem, 1rem + 4vw, 4.5rem)); padding-bottom: clamp(3rem, 2rem + 4vw, 6rem); }
 .hero__grade { display: grid; gap: clamp(2.5rem, 2rem + 3vw, 4rem); align-items: center; }
 
-.selo {
-  display: inline-flex; align-items: center; gap: .55rem;
-  padding: .45rem .9rem .45rem .7rem; border-radius: 999px;
-  background: var(--superficie); border: 1px solid var(--linha);
-  font-family: var(--fonte-titulo); font-weight: 700; font-size: .85rem; color: var(--verde);
-}
-.selo__ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--vivo); box-shadow: 0 0 0 4px rgba(22, 201, 106, .2); }
 
 .hero__titulo {
-  margin-top: 1.5rem;
   font-family: var(--fonte-titulo); font-weight: 800;
   font-size: clamp(2.35rem, 1.4rem + 4.6vw, 5.1rem);
   line-height: 1.02; letter-spacing: -.045em; color: var(--verde);

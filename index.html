@@ -18,12 +18,12 @@
   <link rel="preload" href="fontes/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Ao alterar css/estilo.css ou js/site.js, aumente o número de ?v= para o navegador baixar a versão nova. -->
-  <link rel="stylesheet" href="css/estilo.css?v=12">
+  <link rel="stylesheet" href="css/estilo.css?v=13">
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"LocalBusiness","name":"Cinética Solar","description":"Venda, projeto e instalação de sistemas de energia solar para residências e empresas.","telephone":"+55 62 99494-0108","image":"logo-completa.png","sameAs":["https://www.instagram.com/cineticasolar/"]}
   </script>
-  <script src="js/site.js?v=12" defer></script>
+  <script src="js/site.js?v=13" defer></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -188,10 +188,13 @@
               <span>Valor médio da conta (R$)</span>
               <input name="conta" inputmode="decimal" required placeholder="Ex.: 450" autocomplete="off">
             </label>
-            <label class="campo">
-              <span>Cidade</span>
-              <input name="cidade" required autocomplete="address-level2">
-            </label>
+            <div class="campo campo--cidade" data-cidades="dados/municipios.json?v=1">
+              <label for="campo-cidade"><span>Cidade</span></label>
+              <input id="campo-cidade" name="cidade" required autocomplete="off" spellcheck="false"
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes-cidade">
+              <ul id="sugestoes-cidade" class="sugestoes" role="listbox" aria-label="Cidades sugeridas" hidden></ul>
+              <p class="visualmente-oculto" aria-live="polite" data-cidades-status></p>
+            </div>
             <label class="campo campo--uf">
               <span>Estado</span>
               <select name="uf" required autocomplete="address-level1">

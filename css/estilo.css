@@ -323,7 +323,7 @@ body.menu-aberto { overflow: hidden; }
 }
 .formulario { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 .campo { display: grid; gap: .45rem; }
-.campo span { font-size: .88rem; font-weight: 600; color: var(--verde); }
+.campo > span, .campo > label > span { font-size: .88rem; font-weight: 600; color: var(--verde); }
 .campo input, .campo select {
   width: 100%; min-height: 54px; padding: 0 1rem;
   border: 1.5px solid var(--linha); border-radius: 14px; background: var(--branco);
@@ -339,6 +339,27 @@ body.menu-aberto { overflow: hidden; }
 .campo input:hover, .campo select:hover { border-color: rgba(23, 43, 37, .3); }
 .campo input:focus, .campo select:focus { outline: none; border-color: var(--azul); background: #fff; box-shadow: 0 0 0 4px rgba(8, 120, 232, .15); }
 .campo [aria-invalid="true"] { border-color: #C2410C; }
+/* Sugestões de cidade (combobox) */
+.campo--cidade { position: relative; }
+.sugestoes {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 20;
+  max-height: 288px; overflow-y: auto; overscroll-behavior: contain;
+  padding: .35rem; margin: 0; list-style: none;
+  background: #fff; border: 1px solid var(--linha); border-radius: 16px;
+  box-shadow: 0 18px 40px -18px rgba(7, 59, 42, .35);
+}
+.sugestoes[hidden] { display: none; }
+.sugestoes li {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  min-height: 44px; padding: .55rem .8rem; border-radius: 10px;
+  font-size: .95rem; color: var(--grafite); cursor: pointer;
+}
+.sugestoes li mark { background: none; color: var(--verde); font-weight: 700; }
+.sugestoes li small { flex: none; padding: .15rem .5rem; border-radius: 999px; background: #EEF4F0; font-size: .75rem; font-weight: 700; color: var(--verde); }
+.sugestoes li[aria-selected="true"], .sugestoes li:hover { background: #EEF4F0; }
+.sugestoes li[aria-selected="true"] small, .sugestoes li:hover small { background: var(--vivo); }
+.sugestoes__vazio { padding: .75rem .8rem; font-size: .9rem; color: var(--texto-suave); }
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .formulario__erro { font-size: .9rem; font-weight: 500; color: #B3360B; }
 .formulario .btn { margin-top: .5rem; }
 

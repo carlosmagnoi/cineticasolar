@@ -670,8 +670,10 @@ html.tela-aberta { overflow: hidden; }
   /* Alternativa leve no celular: foto fixa só no início da apresentação, esmaecendo para o verde. */
   .resultado-destaque .fundo-parallax { bottom: auto; height: min(100%, 760px); -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 }
-.tela-resultado .titulo-secao:focus { outline: none; }
-.tela-resultado .titulo-secao:focus-visible { outline: 3px solid var(--lima); outline-offset: 6px; border-radius: 8px; }
+/* O título recebe foco só por script (tabindex="-1"), para leitores de tela anunciarem o resultado.
+   Não é um elemento interativo, então não mostra contorno; links, botões e campos mantêm o indicador de foco. */
+.tela-resultado .titulo-secao[tabindex="-1"]:focus,
+.tela-resultado .titulo-secao[tabindex="-1"]:focus-visible { outline: none; }
 .tela-resultado.is-aberta .entra { animation: surgir .6s var(--curva) both; animation-delay: var(--d, 0ms); }
 .projecao__acao .btn svg { width: 18px; height: 18px; }
 @media (max-width: 479px) {

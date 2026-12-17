@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var WHATSAPP = '5562994940108';
+  var WHATSAPP = '5562984531233';
   var semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
   var telaGrande = window.matchMedia('(min-width: 1024px)');
 

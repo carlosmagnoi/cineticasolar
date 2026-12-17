@@ -1,0 +1,5 @@
+# Cinética Solar - https://www.cineticasolar.com.br
+User-agent: *
+Allow: /
+
+Sitemap: https://www.cineticasolar.com.br/sitemap.xml
